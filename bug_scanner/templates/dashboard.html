@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartBug Finder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: #0b1220;
+    color: #e5e7eb;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 30px;
+    background: #0f172a;
+}
+
+.header h3 {
+    margin: 0;
+}
+
+.logout-btn {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* GRID */
+.container {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* CARDS */
+.card {
+    background: #111827;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+/* TEXTAREA */
+textarea {
+    width: 100%;
+    height: 160px;
+    background: #020617;
+    color: #fff;
+    border-radius: 8px;
+    border: none;
+    padding: 12px;
+}
+
+/* BUTTONS */
+.btn {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-green { background: #10b981; color: white; }
+.btn-blue  { background: #3b82f6; color: white; }
+.btn-red   { background: #ef4444; color: white; }
+
+/* STATS */
+.stats {
+    display: flex;
+    gap: 20px;
+}
+
+.stat {
+    flex: 1;
+    background: #020617;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat h2 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.stat small {
+    color: #9ca3af;
+}
+
+/* FULL WIDTH */
+.full {
+    grid-column: span 3;
+}
+
+/* LOG */
+.log {
+    font-family: monospace;
+    background: #020617;
+    padding: 10px;
+    border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h3>Welcome, {{ user }}</h3>
+    <a href="{{ url_for('logout') }}" class="btn btn-red">Logout</a>
+</div>
+
+<div class="container">
+
+    <!-- 1. Developer Input -->
+    <div class="card">
+        <h3>1. Developer Input</h3>
+        <form method="POST" action="{{ url_for('analyze_code') }}">
+            <textarea name="code" placeholder="// Paste your code here..."></textarea><br><br>
+            <button class="btn btn-green">Submit Code</button>
+        </form>
+    </div>
+
+    <!-- 2. Retrieve Analysis -->
+    <div class="card">
+        <h3>2. Retrieve Analysis Report</h3>
+        <a href="{{ url_for('latest_report') }}" class="btn btn-blue">Request Latest Report</a>
+    </div>
+
+    <!-- 3. Core Flow -->
+    <div class="card">
+        <h3>3. Core Analysis Flow</h3>
+        {% if flow_log %}
+            <div class="log">
+                {% for l in flow_log %}
+                    <div>{{ l }}</div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Waiting for input...</p>
+        {% endif %}
+    </div>
+
+    <!-- 4. Data Stores -->
+    <div class="card full">
+        <h3>4. Data Stores</h3>
+        <div class="stats">
+            <div class="stat">
+                <h2>{{ DS1 }}</h2>
+                <small>Source Code</small>
+            </div>
+            <div class="stat">
+                <h2>{{ DS3 }}</h2>
+                <small>ML Models</small>
+            </div>
+            <div class="stat">
+                <h2>{{ DS2 }}</h2>
+                <small>Reports</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Analysis Result -->
+    {% if latest_report %}
+    <div class="card full">
+        <h3>5. Analysis Result</h3>
+
+        <p><b>Status:</b> {{ latest_report.status }}</p>
+        <p><b>Bug Type:</b> {{ latest_report.metrics.predictedBugType }}</p>
+        <p><b>Severity:</b> {{ latest_report.metrics.predictedSeverity }}</p>
+
+        <p><b>Lines:</b> {{ latest_report.metrics.lines }}</p>
+        <p><b>Security Score:</b> {{ latest_report.metrics.securityScore }}</p>
+
+        <h4>Findings</h4>
+        <ul>
+            {% for f in latest_report.findings %}
+                <li>[{{ f.type }}] Line {{ f.line }} – {{ f.description }}</li>
+            {% endfor %}
+        </ul>
+
+        <a href="{{ url_for('close_report') }}" class="btn btn-red">Close Report</a>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>

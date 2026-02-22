@@ -1,0 +1,35 @@
+code,bug_type,severity
+print('Hello,Syntax,Medium
+for i in range(10) print(i),Syntax,Medium
+"if x == 1:
+print(x)",Syntax,Low
+"password = input('pw')
+print(password)",Security,High
+"query = ""SELECT * FROM users WHERE name='"" + user + ""'""",Security,Critical
+"import os
+os.system(user_input)",Security,Critical
+eval(user_input),Security,Critical
+"while True:
+    pass",Logic,High
+"for i in range(10000000):
+    x=i*i",Performance,Medium
+"a=10
+b=0
+c=a/b",Logic,High
+"items=[]
+print(items[0])",Logic,High
+"def add(a,b):
+    return a-b  # should be a+b",Logic,Medium
+"total=0
+for i in range(len(arr)):
+    total+=arr[i]
+print(total/len(arr))",Logic,Medium
+"user = request.args.get('user')
+html = '<p>'+user+'</p>'",Security,High
+cursor.execute('DELETE FROM users WHERE id=' + id),Security,Critical
+"if is_admin = True:
+    allow()",Syntax,Low
+"for(int i=0;i<10;i++) printf('%d',i);",Syntax,Low
+"strcpy(buf, input);",Security,High
+gets(buf);,Security,Critical
+int x=0; while(x<10) { },Logic,Medium
